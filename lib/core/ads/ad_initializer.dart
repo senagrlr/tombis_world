@@ -9,6 +9,7 @@ class AdInitializer {
   AdInitializer._();
 
   static Future<void>? _initializationOperation;
+  static Future<void>? _sdkInitializationOperation;
 
   static bool get isInitialized =>
       AdAvailability.instance.isSdkInitialized;
@@ -29,10 +30,32 @@ class AdInitializer {
 
   static Future<void> _initializeInternal() async {
     try {
-      final canRequestAds =
       await AdConsentService.instance.gatherConsent();
 
-      if (!canRequestAds) {
+      await initializeSdkIfAllowed();
+    } catch (error) {
+      debugPrint('AdMob initialization error: $error');
+    }
+  }
+
+  static Future<void> initializeSdkIfAllowed() {
+    if (isInitialized ||
+        !AdConsentService.instance.canRequestAds) {
+      return Future<void>.value();
+    }
+
+    return _sdkInitializationOperation ??=
+        _initializeSdkInternal().whenComplete(() {
+          _sdkInitializationOperation = null;
+        });
+  }
+
+  static Future<void> _initializeSdkInternal() async {
+    try {
+      final allowed = await AdConsentService.instance
+          .verifyAdPermission();
+
+      if (!allowed) {
         debugPrint(
           'AdMob: Ads cannot be requested yet.',
         );
@@ -45,13 +68,17 @@ class AdInitializer {
         ),
       );
 
+      if (!AdConsentService.instance.canRequestAds) {
+        return;
+      }
+
       await MobileAds.instance.initialize();
 
       AdAvailability.instance.markSdkInitialized();
 
       debugPrint('AdMob initialization completed.');
     } catch (error) {
-      debugPrint('AdMob initialization error: $error');
+      debugPrint('AdMob SDK initialization error: $error');
     }
   }
 }

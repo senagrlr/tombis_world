@@ -22,7 +22,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rateUs => 'Avalie o app';
 
   @override
-  String get privacy => 'Privacidade';
+  String get privacy => 'Política de privacidade';
+
+  @override
+  String get privacyChoices => 'Opções de privacidade';
 
   @override
   String get music => 'Música';
@@ -85,13 +88,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get splashLoadError => 'Não foi possível carregar a animação.';
 
   @override
-  String get svgLoadError =>
-      'Não foi possível carregar a imagem. Tenta novamente.';
-
-  @override
-  String get retryButton => 'Tentar novamente';
-
-  @override
   String get adUnavailableTitle => 'Ups!';
 
   @override
@@ -100,6 +96,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adUnavailableOkay => 'Está bem';
+
+  @override
+  String get svgLoadError =>
+      'Não foi possível carregar a imagem. Tenta novamente.';
+
+  @override
+  String get retryButton => 'Tentar novamente';
 
   @override
   String get shareArtworkText => 'Pintei este desenho no Mundo do Tombi! 🎨💖';
@@ -278,7 +281,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get rateUs => 'Avalie o app';
 
   @override
-  String get privacy => 'Privacidade';
+  String get privacy => 'Política de privacidade';
+
+  @override
+  String get privacyChoices => 'Opções de privacidade';
 
   @override
   String get music => 'Música';
@@ -341,13 +347,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get splashLoadError => 'Não foi possível carregar a animação.';
 
   @override
-  String get svgLoadError =>
-      'Não foi possível carregar a imagem. Tente novamente.';
-
-  @override
-  String get retryButton => 'Tentar novamente';
-
-  @override
   String get adUnavailableTitle => 'Ops!';
 
   @override
@@ -356,6 +355,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get adUnavailableOkay => 'Tudo bem';
+
+  @override
+  String get svgLoadError =>
+      'Não foi possível carregar a imagem. Tente novamente.';
+
+  @override
+  String get retryButton => 'Tentar novamente';
 
   @override
   String get shareArtworkText => 'Pintei este desenho no Mundo do Tombi! 🎨💖';

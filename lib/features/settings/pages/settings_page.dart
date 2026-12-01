@@ -1,7 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../core/ads/ad_consent_service.dart';
+import '../../../core/ads/ad_coordinator.dart';
 import '../../../core/constants/asset_paths.dart';
 import '../../../core/services/button_sound_service.dart';
 import '../controllers/settings_controller.dart';
@@ -9,11 +12,63 @@ import '../models/setting_key.dart';
 import '../widgets/settings_header.dart';
 import '../widgets/settings_option.dart';
 
-class SettingsPage extends ConsumerWidget {
-  const SettingsPage({super.key});
+class SettingsPage extends ConsumerStatefulWidget {
+  const SettingsPage({
+    super.key,
+    this.consentService,
+    this.adCoordinator,
+    this.playButtonSound,
+  });
+
+  final AdConsentService? consentService;
+  final AdCoordinator? adCoordinator;
+  final VoidCallback? playButtonSound;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsPage> createState() =>
+      _SettingsPageState();
+}
+
+class _SettingsPageState extends ConsumerState<SettingsPage> {
+  bool _isOpeningPrivacyOptions = false;
+
+  AdConsentService get _consentService =>
+      widget.consentService ?? AdConsentService.instance;
+
+  AdCoordinator get _coordinator =>
+      widget.adCoordinator ?? AdCoordinator.instance;
+
+  Future<void> _openPrivacyOptions() async {
+    if (_isOpeningPrivacyOptions ||
+        _coordinator.isBusy ||
+        !_consentService.privacyOptionsRequired) {
+      return;
+    }
+
+    setState(() {
+      _isOpeningPrivacyOptions = true;
+    });
+
+    try {
+      final playSound =
+          widget.playButtonSound ?? ButtonSoundService.play;
+
+      playSound();
+
+      await _coordinator.showPrivacyOptions();
+    } catch (error) {
+      debugPrint('Privacy options error: $error');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isOpeningPrivacyOptions = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider).asData?.value;
     final controller = ref.read(settingsProvider.notifier);
@@ -35,7 +90,6 @@ class SettingsPage extends ConsumerWidget {
           child: Column(
             children: [
               const SettingsHeader(),
-
               Expanded(
                 child: Align(
                   alignment: const Alignment(0, -0.45),
@@ -70,8 +124,10 @@ class SettingsPage extends ConsumerWidget {
                             value: settings == null
                                 ? false
                                 : switch (item.$1) {
-                              SettingKey.music => settings.music,
-                              SettingKey.sound => settings.sound,
+                              SettingKey.music =>
+                              settings.music,
+                              SettingKey.sound =>
+                              settings.sound,
                               SettingKey.notification =>
                               settings.notification,
                             },
@@ -86,17 +142,42 @@ class SettingsPage extends ConsumerWidget {
                               });
                             },
                           ),
-
                           const SizedBox(height: 18),
                         ],
-
                         const SizedBox(height: 8),
-
                         SettingsOption(
                           title: l10n.privacy,
                           iconPath: AssetPaths.documentIcon,
                           onTap: () {
                             ButtonSoundService.play();
+                          },
+                        ),
+                        ListenableBuilder(
+                          listenable: _consentService,
+                          builder: (context, child) {
+                            if (!_consentService
+                                .privacyOptionsRequired) {
+                              return const SizedBox.shrink();
+                            }
+
+                            final isDisabled =
+                                _isOpeningPrivacyOptions ||
+                                    _consentService.isBusy;
+
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SizedBox(height: 18),
+                                SettingsOption(
+                                  title: l10n.privacyChoices,
+                                  iconPath:
+                                  AssetPaths.documentIcon,
+                                  onTap: isDisabled
+                                      ? null
+                                      : _openPrivacyOptions,
+                                ),
+                              ],
+                            );
                           },
                         ),
                       ],

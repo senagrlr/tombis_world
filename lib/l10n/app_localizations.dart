@@ -134,8 +134,14 @@ abstract class AppLocalizations {
   /// No description provided for @privacy.
   ///
   /// In en, this message translates to:
-  /// **'Privacy'**
+  /// **'Privacy Policy'**
   String get privacy;
+
+  /// No description provided for @privacyChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Choices'**
+  String get privacyChoices;
 
   /// No description provided for @music.
   ///
@@ -251,18 +257,6 @@ abstract class AppLocalizations {
   /// **'Could not load animation.'**
   String get splashLoadError;
 
-  /// No description provided for @svgLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load the picture. Please try again.'**
-  String get svgLoadError;
-
-  /// No description provided for @retryButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Try again'**
-  String get retryButton;
-
   /// No description provided for @adUnavailableTitle.
   ///
   /// In en, this message translates to:
@@ -280,6 +274,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Okay'**
   String get adUnavailableOkay;
+
+  /// No description provided for @svgLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the picture. Please try again.'**
+  String get svgLoadError;
+
+  /// No description provided for @retryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retryButton;
 
   /// No description provided for @shareArtworkText.
   ///

@@ -22,7 +22,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rateUs => 'Bewerte uns';
 
   @override
-  String get privacy => 'Datenschutz';
+  String get privacy => 'Datenschutzrichtlinie';
+
+  @override
+  String get privacyChoices => 'Datenschutzeinstellungen';
 
   @override
   String get music => 'Musik';
@@ -86,13 +89,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get splashLoadError => 'Die Animation konnte nicht geladen werden.';
 
   @override
-  String get svgLoadError =>
-      'Das Bild konnte nicht geladen werden. Bitte versuche es erneut.';
-
-  @override
-  String get retryButton => 'Erneut versuchen';
-
-  @override
   String get adUnavailableTitle => 'Hoppla!';
 
   @override
@@ -101,6 +97,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get adUnavailableOkay => 'Okay';
+
+  @override
+  String get svgLoadError =>
+      'Das Bild konnte nicht geladen werden. Bitte versuche es erneut.';
+
+  @override
+  String get retryButton => 'Erneut versuchen';
 
   @override
   String get shareArtworkText =>
