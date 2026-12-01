@@ -4,6 +4,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'ad_availability.dart';
 import 'ad_config.dart';
+import 'ad_consent_service.dart';
 import 'base_fullscreen_ad_service.dart';
 
 class InterstitialAdService
@@ -19,7 +20,7 @@ class InterstitialAdService
     canLoadAds: () =>
     AdAvailability.instance.canLoadAds,
     canRequestAds: () =>
-        ConsentInformation.instance.canRequestAds(),
+        AdConsentService.instance.verifyAdPermission(),
   );
 
   @override
@@ -39,7 +40,6 @@ class InterstitialAdService
       ),
     );
   }
-
 
   Future<bool> showAd({
     VoidCallback? onAdShown,
@@ -66,7 +66,6 @@ class InterstitialAdService
       },
     );
   }
-
 
   @override
   Future<void> disposeAd(InterstitialAd ad) {

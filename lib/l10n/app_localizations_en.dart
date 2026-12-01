@@ -22,7 +22,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rateUs => 'Rate us';
 
   @override
-  String get privacy => 'Privacy';
+  String get privacy => 'Privacy Policy';
+
+  @override
+  String get privacyChoices => 'Privacy Choices';
 
   @override
   String get music => 'Music';
@@ -83,12 +86,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashLoadError => 'Could not load animation.';
 
   @override
-  String get svgLoadError => 'Could not load the picture. Please try again.';
-
-  @override
-  String get retryButton => 'Try again';
-
-  @override
   String get adUnavailableTitle => 'Oops!';
 
   @override
@@ -97,6 +94,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adUnavailableOkay => 'Okay';
+
+  @override
+  String get svgLoadError => 'Could not load the picture. Please try again.';
+
+  @override
+  String get retryButton => 'Try again';
 
   @override
   String get shareArtworkText =>

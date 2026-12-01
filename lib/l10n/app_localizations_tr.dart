@@ -22,7 +22,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rateUs => 'Bizi değerlendir';
 
   @override
-  String get privacy => 'Gizlilik';
+  String get privacy => 'Gizlilik Politikası';
+
+  @override
+  String get privacyChoices => 'Gizlilik Tercihleri';
 
   @override
   String get music => 'Müzik';
@@ -82,12 +85,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get splashLoadError => 'Animasyon yüklenemedi.';
 
   @override
-  String get svgLoadError => 'Resim yüklenemedi. Lütfen tekrar dene.';
-
-  @override
-  String get retryButton => 'Tekrar dene';
-
-  @override
   String get adUnavailableTitle => 'Hay aksi!';
 
   @override
@@ -96,6 +93,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adUnavailableOkay => 'Tamam';
+
+  @override
+  String get svgLoadError => 'Resim yüklenemedi. Lütfen tekrar dene.';
+
+  @override
+  String get retryButton => 'Tekrar dene';
 
   @override
   String get shareArtworkText =>

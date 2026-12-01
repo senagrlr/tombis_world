@@ -270,11 +270,15 @@ abstract class BaseFullscreenAdService<T extends Object> {
     }
   }
 
-  void dispose() {
+  void invalidateCache() {
     _loadGeneration++;
 
     _clearCachedAd();
 
     _isLoading = false;
+  }
+
+  void dispose() {
+    invalidateCache();
   }
 }

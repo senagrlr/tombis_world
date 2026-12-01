@@ -5,10 +5,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tombis_world/core/ads/ad_availability.dart';
+import 'package:tombis_world/core/ads/ad_consent_service.dart';
 import 'package:tombis_world/core/ads/ad_coordinator.dart';
 import 'package:tombis_world/core/ads/ad_frequency_controller.dart';
 import 'package:tombis_world/core/ads/interstitial_ad_service.dart';
 import 'package:tombis_world/core/ads/rewarded_ad_service.dart';
+
+import 'ad_consent_service_test.dart' show FakeConsentGateway;
 
 class FakeAdBehavior {
   bool ready = true;
@@ -17,6 +20,7 @@ class FakeAdBehavior {
 
   int loadCount = 0;
   int showCount = 0;
+  int invalidateCount = 0;
 
   VoidCallback? onShown;
   VoidCallback? onReward;
@@ -26,6 +30,11 @@ class FakeAdBehavior {
 
   Future<void> load() async {
     loadCount++;
+  }
+
+  void invalidate() {
+    invalidateCount++;
+    ready = false;
   }
 
   Future<bool> show({
@@ -79,6 +88,12 @@ class FakeInterstitialService extends InterstitialAdService {
   Future<void> loadAd() => behavior.load();
 
   @override
+  void invalidateCache() {
+    behavior.invalidate();
+    super.invalidateCache();
+  }
+
+  @override
   Future<bool> showAd({
     VoidCallback? onAdShown,
     bool Function()? canPresentAd,
@@ -109,6 +124,12 @@ class FakeRewardedService extends RewardedAdService {
   Future<void> loadAd() => behavior.load();
 
   @override
+  void invalidateCache() {
+    behavior.invalidate();
+    super.invalidateCache();
+  }
+
+  @override
   Future<bool> showAd({
     required VoidCallback onRewardEarned,
     VoidCallback? onAdShown,
@@ -131,21 +152,82 @@ void main() {
     late FakeInterstitialService interstitial;
     late FakeRewardedService rewarded;
 
+    late FakeConsentGateway consentGateway;
+    late AdConsentService consentService;
+
     late bool hasConsent;
     late int initializationCount;
+    late int privacyInitializationCount;
+    late bool throwOnPrivacyInitialization;
 
     Completer<void>? initializationGate;
+    Completer<void>? privacyInitializationGate;
 
-    setUp(() {
-      hasConsent = true;
-      initializationCount = 0;
-      initializationGate = null;
-
+    void createCoordinator({
+      bool sdkInitialized = true,
+    }) {
       availability = AdAvailability(
-        hasConsent: () => hasConsent,
+        hasConsent: () =>
+        hasConsent && consentService.canRequestAds,
       );
 
-      availability.markSdkInitialized();
+      if (sdkInitialized) {
+        availability.markSdkInitialized();
+      }
+
+      coordinator = AdCoordinator(
+        availability: availability,
+        frequency: frequency,
+        interstitial: interstitial,
+        rewarded: rewarded,
+        consentService: consentService,
+        initializeSdk: () async {
+          initializationCount++;
+
+          if (initializationGate != null) {
+            await initializationGate!.future;
+          }
+
+          if (consentService.canRequestAds) {
+            availability.markSdkInitialized();
+          }
+        },
+        initializeSdkIfAllowed: () async {
+          privacyInitializationCount++;
+
+          if (throwOnPrivacyInitialization) {
+            throw StateError('SDK initialization failed');
+          }
+
+          if (privacyInitializationGate != null) {
+            await privacyInitializationGate!.future;
+          }
+
+          if (consentService.canRequestAds) {
+            availability.markSdkInitialized();
+          }
+        },
+      );
+    }
+
+    setUp(() async {
+      hasConsent = true;
+      initializationCount = 0;
+      privacyInitializationCount = 0;
+      throwOnPrivacyInitialization = false;
+
+      initializationGate = null;
+      privacyInitializationGate = null;
+
+      consentGateway = FakeConsentGateway()
+        ..adsAllowed = true
+        ..privacyRequired = true;
+
+      consentService = AdConsentService(
+        gateway: consentGateway,
+      );
+
+      await consentService.gatherConsent();
 
       frequency = AdFrequencyController();
 
@@ -156,25 +238,14 @@ void main() {
       interstitial = FakeInterstitialService();
       rewarded = FakeRewardedService();
 
-      coordinator = AdCoordinator(
-        availability: availability,
-        frequency: frequency,
-        interstitial: interstitial,
-        rewarded: rewarded,
-        initializeSdk: () async {
-          initializationCount++;
-
-          if (initializationGate != null) {
-            await initializationGate!.future;
-          }
-        },
-      );
+      createCoordinator();
     });
 
     tearDown(() {
       frequency.dispose();
       interstitial.dispose();
       rewarded.dispose();
+      consentService.dispose();
     });
 
     void makeEligible() {
@@ -189,82 +260,364 @@ void main() {
       );
     }
 
-    test('concurrent initialization initializes and preloads only once',
+    test(
+      'concurrent initialization initializes and preloads only once',
+          () async {
+        initializationGate = Completer<void>();
+
+        final first = coordinator.initialize();
+        final second = coordinator.initialize();
+
+        expect(first, same(second));
+        expect(initializationCount, 1);
+
+        initializationGate!.complete();
+
+        await Future.wait([first, second]);
+
+        expect(interstitial.behavior.loadCount, 1);
+        expect(rewarded.behavior.loadCount, 1);
+      },
+    );
+
+    test(
+      'preloading and showing are blocked without consent',
+          () async {
+        hasConsent = false;
+        makeEligible();
+
+        await coordinator.preloadAds();
+
+        expect(interstitial.behavior.loadCount, 0);
+        expect(rewarded.behavior.loadCount, 0);
+
+        expect(
+          await coordinator.showInterstitialAtNaturalBreak(),
+          isFalse,
+        );
+
+        expect(await showRewarded(), isFalse);
+        expect(coordinator.isRewardedReady, isFalse);
+
+        expect(interstitial.behavior.showCount, 0);
+        expect(rewarded.behavior.showCount, 0);
+      },
+    );
+
+    test(
+      'interstitial requires eligibility but rewarded does not',
+          () async {
+        expect(frequency.isEligible, isFalse);
+
+        expect(
+          await coordinator.showInterstitialAtNaturalBreak(),
+          isFalse,
+        );
+
+        expect(interstitial.behavior.showCount, 0);
+
+        final result = showRewarded();
+
+        expect(rewarded.behavior.showCount, 1);
+
+        rewarded.behavior.finish(true);
+
+        expect(await result, isTrue);
+      },
+    );
+
+    test(
+      'both ad types are blocked during coloring and background',
+          () async {
+        makeEligible();
+
+        coordinator.setColoringActive(true);
+
+        expect(
+          await coordinator.showInterstitialAtNaturalBreak(),
+          isFalse,
+        );
+
+        expect(await showRewarded(), isFalse);
+
+        coordinator.setColoringActive(false);
+
+        frequency.didChangeAppLifecycleState(
+          AppLifecycleState.paused,
+        );
+
+        expect(
+          await coordinator.showInterstitialAtNaturalBreak(),
+          isFalse,
+        );
+
+        expect(await showRewarded(), isFalse);
+
+        expect(interstitial.behavior.showCount, 0);
+        expect(rewarded.behavior.showCount, 0);
+      },
+    );
+
+    test(
+      'unavailable ads are loaded instead of being presented',
+          () async {
+        makeEligible();
+
+        interstitial.behavior.ready = false;
+        rewarded.behavior.ready = false;
+
+        expect(
+          await coordinator.showInterstitialAtNaturalBreak(),
+          isFalse,
+        );
+
+        expect(await showRewarded(), isFalse);
+
+        expect(interstitial.behavior.loadCount, 1);
+        expect(rewarded.behavior.loadCount, 1);
+
+        expect(interstitial.behavior.showCount, 0);
+        expect(rewarded.behavior.showCount, 0);
+
+        expect(coordinator.isBusy, isFalse);
+      },
+    );
+
+    test(
+      'interstitial presentation guard follows current route and state',
+          () async {
+        makeEligible();
+
+        var atNaturalBreak = true;
+
+        final result = coordinator.showInterstitialAtNaturalBreak(
+          isStillAtNaturalBreak: () => atNaturalBreak,
+        );
+
+        final guard = interstitial.behavior.presentationGuard!;
+
+        expect(guard(), isTrue);
+
+        atNaturalBreak = false;
+        expect(guard(), isFalse);
+
+        atNaturalBreak = true;
+
+        coordinator.setColoringActive(true);
+        expect(guard(), isFalse);
+
+        coordinator.setColoringActive(false);
+
+        frequency.didChangeAppLifecycleState(
+          AppLifecycleState.paused,
+        );
+
+        expect(guard(), isFalse);
+
+        interstitial.behavior.finish(false);
+
+        expect(await result, isFalse);
+        expect(coordinator.isBusy, isFalse);
+      },
+    );
+
+    test(
+      'rewarded presentation guard follows current app state',
+          () async {
+        final result = showRewarded();
+
+        final guard = rewarded.behavior.presentationGuard!;
+
+        expect(guard(), isTrue);
+
+        coordinator.setColoringActive(true);
+        expect(guard(), isFalse);
+
+        coordinator.setColoringActive(false);
+
+        frequency.didChangeAppLifecycleState(
+          AppLifecycleState.paused,
+        );
+
+        expect(guard(), isFalse);
+
+        rewarded.behavior.finish(false);
+
+        expect(await result, isFalse);
+        expect(coordinator.isBusy, isFalse);
+      },
+    );
+
+    test(
+      'interstitial and rewarded ads cannot overlap',
+          () async {
+        makeEligible();
+
+        final first = coordinator.showInterstitialAtNaturalBreak();
+
+        expect(coordinator.isBusy, isTrue);
+        expect(frequency.isAdShowing, isTrue);
+
+        expect(await showRewarded(), isFalse);
+        expect(rewarded.behavior.showCount, 0);
+
+        interstitial.behavior.finish(false);
+
+        expect(await first, isFalse);
+        expect(coordinator.isBusy, isFalse);
+
+        final second = showRewarded();
+
+        expect(coordinator.isBusy, isTrue);
+
+        expect(
+          await coordinator.showInterstitialAtNaturalBreak(),
+          isFalse,
+        );
+
+        expect(interstitial.behavior.showCount, 1);
+
+        rewarded.behavior.finish(false);
+
+        expect(await second, isFalse);
+        expect(coordinator.isBusy, isFalse);
+        expect(frequency.isAdShowing, isFalse);
+      },
+    );
+
+    test(
+      'both ad types reset counters only when actually shown',
+          () async {
+        makeEligible();
+
+        final failed = coordinator.showInterstitialAtNaturalBreak();
+
+        interstitial.behavior.finish(false);
+
+        expect(await failed, isFalse);
+        expect(frequency.navigationCount, 6);
+
+        final shown = coordinator.showInterstitialAtNaturalBreak();
+
+        interstitial.behavior.onShown!();
+
+        expect(frequency.navigationCount, 0);
+        expect(frequency.activeDuration, Duration.zero);
+
+        interstitial.behavior.finish(true);
+
+        expect(await shown, isTrue);
+
+        makeEligible();
+
+        final rewardedResult = showRewarded();
+
+        rewarded.behavior.onShown!();
+
+        expect(frequency.navigationCount, 0);
+        expect(frequency.activeDuration, Duration.zero);
+
+        rewarded.behavior.finish(true);
+
+        expect(await rewardedResult, isTrue);
+      },
+    );
+
+    test(
+      'reward callback is forwarded to the caller',
+          () async {
+        var rewardCount = 0;
+
+        final result = coordinator.showRewarded(
+          onRewardEarned: () => rewardCount++,
+        );
+
+        expect(rewardCount, 0);
+
+        rewarded.behavior.onShown!();
+
+        expect(rewardCount, 0);
+
+        rewarded.behavior.onReward!();
+
+        expect(rewardCount, 1);
+
+        rewarded.behavior.finish(true);
+
+        expect(await result, isTrue);
+        expect(rewardCount, 1);
+      },
+    );
+
+    test(
+      'show exception releases busy state and allows retry',
+          () async {
+        rewarded.behavior.throwOnShow = true;
+
+        expect(await showRewarded(), isFalse);
+
+        expect(coordinator.isBusy, isFalse);
+        expect(frequency.isAdShowing, isFalse);
+
+        rewarded.behavior.throwOnShow = false;
+
+        final retry = showRewarded();
+
+        expect(coordinator.isBusy, isTrue);
+
+        rewarded.behavior.finish(true);
+
+        expect(await retry, isTrue);
+        expect(coordinator.isBusy, isFalse);
+      },
+    );
+
+    group('Privacy options integration', () {
+      test(
+        'does not invalidate ads when privacy options are not required',
             () async {
-          initializationGate = Completer<void>();
+          consentGateway.privacyRequired = false;
 
-          final first = coordinator.initialize();
-          final second = coordinator.initialize();
+          await consentService.gatherConsent();
 
-          expect(first, same(second));
-          expect(initializationCount, 1);
+          await coordinator.showPrivacyOptions();
 
-          initializationGate!.complete();
+          expect(consentGateway.privacyFormCalls, 0);
+          expect(interstitial.behavior.invalidateCount, 0);
+          expect(rewarded.behavior.invalidateCount, 0);
 
-          await Future.wait([first, second]);
+          expect(interstitial.isReady, isTrue);
+          expect(rewarded.isReady, isTrue);
 
-          expect(interstitial.behavior.loadCount, 1);
-          expect(rewarded.behavior.loadCount, 1);
-        });
-
-    test('preloading and showing are blocked without consent', () async {
-      hasConsent = false;
-      makeEligible();
-
-      await coordinator.preloadAds();
-
-      expect(interstitial.behavior.loadCount, 0);
-      expect(rewarded.behavior.loadCount, 0);
-
-      expect(
-        await coordinator.showInterstitialAtNaturalBreak(),
-        isFalse,
+          expect(privacyInitializationCount, 0);
+          expect(coordinator.isBusy, isFalse);
+        },
       );
 
-      expect(await showRewarded(), isFalse);
-      expect(coordinator.isRewardedReady, isFalse);
-
-      expect(interstitial.behavior.showCount, 0);
-      expect(rewarded.behavior.showCount, 0);
-    });
-
-    test('interstitial requires eligibility but rewarded does not', () async {
-      expect(frequency.isEligible, isFalse);
-
-      expect(
-        await coordinator.showInterstitialAtNaturalBreak(),
-        isFalse,
-      );
-
-      expect(interstitial.behavior.showCount, 0);
-
-      final result = showRewarded();
-
-      expect(rewarded.behavior.showCount, 1);
-
-      rewarded.behavior.finish(true);
-
-      expect(await result, isTrue);
-    });
-
-    test('both ad types are blocked during coloring and background',
+      test(
+        'invalidates both caches and blocks ads while privacy form is open',
             () async {
           makeEligible();
 
-          coordinator.setColoringActive(true);
+          final gate = Completer<void>();
 
-          expect(
-            await coordinator.showInterstitialAtNaturalBreak(),
-            isFalse,
-          );
+          consentGateway.privacyFormCompleter = gate;
 
-          expect(await showRewarded(), isFalse);
+          final operation = coordinator.showPrivacyOptions();
 
-          coordinator.setColoringActive(false);
+          expect(coordinator.isBusy, isTrue);
 
-          frequency.didChangeAppLifecycleState(
-            AppLifecycleState.paused,
-          );
+          expect(interstitial.behavior.invalidateCount, 1);
+          expect(rewarded.behavior.invalidateCount, 1);
+
+          expect(interstitial.isReady, isFalse);
+          expect(rewarded.isReady, isFalse);
+          expect(coordinator.isRewardedReady, isFalse);
+
+          await coordinator.preloadAds();
+
+          expect(interstitial.behavior.loadCount, 0);
+          expect(rewarded.behavior.loadCount, 0);
 
           expect(
             await coordinator.showInterstitialAtNaturalBreak(),
@@ -275,199 +628,179 @@ void main() {
 
           expect(interstitial.behavior.showCount, 0);
           expect(rewarded.behavior.showCount, 0);
-        });
 
-    test('unavailable ads are loaded instead of being presented', () async {
-      makeEligible();
+          await coordinator.showPrivacyOptions();
 
-      interstitial.behavior.ready = false;
-      rewarded.behavior.ready = false;
+          expect(consentGateway.privacyFormCalls, 1);
 
-      expect(
-        await coordinator.showInterstitialAtNaturalBreak(),
-        isFalse,
-      );
+          gate.complete();
 
-      expect(await showRewarded(), isFalse);
+          await operation;
 
-      expect(interstitial.behavior.loadCount, 1);
-      expect(rewarded.behavior.loadCount, 1);
-
-      expect(interstitial.behavior.showCount, 0);
-      expect(rewarded.behavior.showCount, 0);
-
-      expect(coordinator.isBusy, isFalse);
-    });
-
-    test('interstitial presentation guard follows current route and state',
-            () async {
-          makeEligible();
-
-          var atNaturalBreak = true;
-
-          final result = coordinator.showInterstitialAtNaturalBreak(
-            isStillAtNaturalBreak: () => atNaturalBreak,
-          );
-
-          final guard = interstitial.behavior.presentationGuard!;
-
-          expect(guard(), isTrue);
-
-          atNaturalBreak = false;
-          expect(guard(), isFalse);
-
-          atNaturalBreak = true;
-          coordinator.setColoringActive(true);
-          expect(guard(), isFalse);
-
-          coordinator.setColoringActive(false);
-
-          frequency.didChangeAppLifecycleState(
-            AppLifecycleState.paused,
-          );
-
-          expect(guard(), isFalse);
-
-          interstitial.behavior.finish(false);
-
-          expect(await result, isFalse);
           expect(coordinator.isBusy, isFalse);
-        });
-
-    test('rewarded presentation guard follows current app state', () async {
-      final result = showRewarded();
-
-      final guard = rewarded.behavior.presentationGuard!;
-
-      expect(guard(), isTrue);
-
-      coordinator.setColoringActive(true);
-      expect(guard(), isFalse);
-
-      coordinator.setColoringActive(false);
-
-      frequency.didChangeAppLifecycleState(
-        AppLifecycleState.paused,
+          expect(interstitial.behavior.loadCount, 1);
+          expect(rewarded.behavior.loadCount, 1);
+        },
       );
 
-      expect(guard(), isFalse);
+      test(
+        'does not reload ads when permission becomes unavailable',
+            () async {
+          final gate = Completer<void>();
 
-      rewarded.behavior.finish(false);
+          consentGateway.privacyFormCompleter = gate;
 
-      expect(await result, isFalse);
-      expect(coordinator.isBusy, isFalse);
-    });
+          final operation = coordinator.showPrivacyOptions();
 
-    test('interstitial and rewarded ads cannot overlap', () async {
-      makeEligible();
+          consentGateway.adsAllowed = false;
 
-      final first = coordinator.showInterstitialAtNaturalBreak();
+          gate.complete();
 
-      expect(coordinator.isBusy, isTrue);
-      expect(frequency.isAdShowing, isTrue);
+          await operation;
 
-      expect(await showRewarded(), isFalse);
-      expect(rewarded.behavior.showCount, 0);
+          expect(consentService.canRequestAds, isFalse);
+          expect(availability.canLoadAds, isFalse);
 
-      interstitial.behavior.finish(false);
+          expect(interstitial.behavior.invalidateCount, 1);
+          expect(rewarded.behavior.invalidateCount, 1);
 
-      expect(await first, isFalse);
-      expect(coordinator.isBusy, isFalse);
+          expect(privacyInitializationCount, 0);
 
-      final second = showRewarded();
+          expect(interstitial.behavior.loadCount, 0);
+          expect(rewarded.behavior.loadCount, 0);
 
-      expect(coordinator.isBusy, isTrue);
-
-      expect(
-        await coordinator.showInterstitialAtNaturalBreak(),
-        isFalse,
+          expect(coordinator.isRewardedReady, isFalse);
+          expect(coordinator.isBusy, isFalse);
+        },
       );
 
-      expect(interstitial.behavior.showCount, 1);
+      test(
+        'initializes and reloads ads when permission becomes available',
+            () async {
+          consentGateway.adsAllowed = false;
 
-      rewarded.behavior.finish(false);
+          await consentService.gatherConsent();
 
-      expect(await second, isFalse);
-      expect(coordinator.isBusy, isFalse);
-      expect(frequency.isAdShowing, isFalse);
-    });
+          createCoordinator(sdkInitialized: false);
 
-    test('both ad types reset counters only when actually shown', () async {
-      makeEligible();
+          expect(consentService.canRequestAds, isFalse);
+          expect(availability.isSdkInitialized, isFalse);
+          expect(availability.canLoadAds, isFalse);
 
-      final failed = coordinator.showInterstitialAtNaturalBreak();
+          final gate = Completer<void>();
 
-      interstitial.behavior.finish(false);
+          consentGateway.privacyFormCompleter = gate;
 
-      expect(await failed, isFalse);
-      expect(frequency.navigationCount, 6);
+          final operation = coordinator.showPrivacyOptions();
 
-      final shown = coordinator.showInterstitialAtNaturalBreak();
+          consentGateway.adsAllowed = true;
 
-      interstitial.behavior.onShown!();
+          gate.complete();
 
-      expect(frequency.navigationCount, 0);
-      expect(frequency.activeDuration, Duration.zero);
+          await operation;
 
-      interstitial.behavior.finish(true);
+          expect(consentService.canRequestAds, isTrue);
+          expect(availability.isSdkInitialized, isTrue);
+          expect(availability.canLoadAds, isTrue);
 
-      expect(await shown, isTrue);
+          expect(privacyInitializationCount, 1);
 
-      makeEligible();
+          expect(interstitial.behavior.loadCount, 1);
+          expect(rewarded.behavior.loadCount, 1);
 
-      final rewardedResult = showRewarded();
-
-      rewarded.behavior.onShown!();
-
-      expect(frequency.navigationCount, 0);
-      expect(frequency.activeDuration, Duration.zero);
-
-      rewarded.behavior.finish(true);
-
-      expect(await rewardedResult, isTrue);
-    });
-
-    test('reward callback is forwarded to the caller', () async {
-      var rewardCount = 0;
-
-      final result = coordinator.showRewarded(
-        onRewardEarned: () => rewardCount++,
+          expect(coordinator.isBusy, isFalse);
+        },
       );
 
-      expect(rewardCount, 0);
+      test(
+        'keeps privacy operation locked during SDK initialization',
+            () async {
+          privacyInitializationGate = Completer<void>();
 
-      rewarded.behavior.onShown!();
+          final operation = coordinator.showPrivacyOptions();
 
-      expect(rewardCount, 0);
+          await Future<void>.delayed(Duration.zero);
 
-      rewarded.behavior.onReward!();
+          expect(privacyInitializationCount, 1);
+          expect(consentService.isBusy, isFalse);
+          expect(coordinator.isBusy, isTrue);
 
-      expect(rewardCount, 1);
+          await coordinator.initialize();
+          await coordinator.preloadAds();
+          await coordinator.showPrivacyOptions();
 
-      rewarded.behavior.finish(true);
+          expect(initializationCount, 0);
+          expect(consentGateway.privacyFormCalls, 1);
 
-      expect(await result, isTrue);
-      expect(rewardCount, 1);
-    });
+          expect(interstitial.behavior.loadCount, 0);
+          expect(rewarded.behavior.loadCount, 0);
 
-    test('show exception releases busy state and allows retry', () async {
-      rewarded.behavior.throwOnShow = true;
+          expect(await showRewarded(), isFalse);
 
-      expect(await showRewarded(), isFalse);
+          privacyInitializationGate!.complete();
 
-      expect(coordinator.isBusy, isFalse);
-      expect(frequency.isAdShowing, isFalse);
+          await operation;
 
-      rewarded.behavior.throwOnShow = false;
+          expect(coordinator.isBusy, isFalse);
 
-      final retry = showRewarded();
+          expect(interstitial.behavior.loadCount, 1);
+          expect(rewarded.behavior.loadCount, 1);
+        },
+      );
 
-      expect(coordinator.isBusy, isTrue);
+      test(
+        'does not open privacy form while fullscreen ad is showing',
+            () async {
+          final adOperation = showRewarded();
 
-      rewarded.behavior.finish(true);
+          expect(coordinator.isBusy, isTrue);
 
-      expect(await retry, isTrue);
-      expect(coordinator.isBusy, isFalse);
+          await coordinator.showPrivacyOptions();
+
+          expect(consentGateway.privacyFormCalls, 0);
+
+          expect(interstitial.behavior.invalidateCount, 0);
+          expect(rewarded.behavior.invalidateCount, 0);
+
+          rewarded.behavior.finish(true);
+
+          expect(await adOperation, isTrue);
+          expect(coordinator.isBusy, isFalse);
+        },
+      );
+
+      test(
+        'releases privacy lock when SDK initialization throws',
+            () async {
+          createCoordinator(sdkInitialized: false);
+
+          throwOnPrivacyInitialization = true;
+
+          await coordinator.showPrivacyOptions();
+
+          expect(privacyInitializationCount, 1);
+          expect(coordinator.isBusy, isFalse);
+          expect(consentService.isBusy, isFalse);
+
+          expect(availability.isSdkInitialized, isFalse);
+
+          expect(interstitial.behavior.loadCount, 0);
+          expect(rewarded.behavior.loadCount, 0);
+
+          throwOnPrivacyInitialization = false;
+
+          await coordinator.showPrivacyOptions();
+
+          expect(consentGateway.privacyFormCalls, 2);
+          expect(privacyInitializationCount, 2);
+          expect(coordinator.isBusy, isFalse);
+
+          expect(availability.isSdkInitialized, isTrue);
+
+          expect(interstitial.behavior.loadCount, 1);
+          expect(rewarded.behavior.loadCount, 1);
+        },
+      );
     });
   });
 }

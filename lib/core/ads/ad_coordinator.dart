@@ -6,6 +6,7 @@ import 'ad_initializer.dart';
 import 'ad_frequency_controller.dart';
 import 'interstitial_ad_service.dart';
 import 'rewarded_ad_service.dart';
+import 'ad_consent_service.dart';
 
 class AdCoordinator {
   AdCoordinator({
@@ -14,11 +15,15 @@ class AdCoordinator {
     required InterstitialAdService interstitial,
     required RewardedAdService rewarded,
     required Future<void> Function() initializeSdk,
+    AdConsentService? consentService,
+    required Future<void> Function() initializeSdkIfAllowed,
   })  : _availability = availability,
         _frequency = frequency,
         _interstitial = interstitial,
         _rewarded = rewarded,
-        _initializeSdk = initializeSdk;
+        _initializeSdk = initializeSdk,
+        _consentService = consentService ?? AdConsentService.instance,
+        _initializeSdkIfAllowed = initializeSdkIfAllowed;
 
   static final AdCoordinator instance = AdCoordinator(
     availability: AdAvailability.instance,
@@ -26,6 +31,7 @@ class AdCoordinator {
     interstitial: InterstitialAdService.instance,
     rewarded: RewardedAdService.instance,
     initializeSdk: AdInitializer.initialize,
+    initializeSdkIfAllowed: AdInitializer.initializeSdkIfAllowed,
   );
 
   final AdAvailability _availability;
@@ -33,13 +39,18 @@ class AdCoordinator {
   final InterstitialAdService _interstitial;
   final RewardedAdService _rewarded;
   final Future<void> Function() _initializeSdk;
+  final Future<void> Function() _initializeSdkIfAllowed;
+  final AdConsentService _consentService;
 
   bool _isFullScreenAdInProgress = false;
+  bool _isPrivacyOptionsInProgress = false;
 
   Future<void>? _initializationOperation;
 
   bool get isBusy =>
       _isFullScreenAdInProgress ||
+          _isPrivacyOptionsInProgress ||
+          _consentService.isBusy ||
           _interstitial.isShowing ||
           _rewarded.isShowing;
 
@@ -52,6 +63,10 @@ class AdCoordinator {
       _canShowAds && _rewarded.isReady;
 
   Future<void> initialize() {
+    if (_isPrivacyOptionsInProgress) {
+      return Future<void>.value();
+    }
+
     return _initializationOperation ??=
         _initializeInternal().whenComplete(() {
           _initializationOperation = null;
@@ -64,12 +79,50 @@ class AdCoordinator {
   }
 
   Future<void> preloadAds() async {
-    if (!_availability.canLoadAds) return;
+    if (_isPrivacyOptionsInProgress ||
+        !_availability.canLoadAds) {
+      return;
+    }
 
     await Future.wait([
       _interstitial.loadAd(),
       _rewarded.loadAd(),
     ]);
+  }
+
+  void _invalidateAdCaches() {
+    _interstitial.invalidateCache();
+    _rewarded.invalidateCache();
+  }
+
+  Future<void> showPrivacyOptions() async {
+    if (isBusy ||
+        _initializationOperation != null ||
+        !_frequency.isAppActive ||
+        !_consentService.privacyOptionsRequired) {
+      return;
+    }
+
+    _isPrivacyOptionsInProgress = true;
+
+    try {
+      _invalidateAdCaches();
+
+      await _consentService.showPrivacyOptions();
+
+      if (_consentService.canRequestAds) {
+        await _initializeSdkIfAllowed();
+      }
+    } catch (error) {
+      debugPrint('Privacy options error: $error');
+    } finally {
+      _isPrivacyOptionsInProgress = false;
+    }
+
+    if (_consentService.canRequestAds &&
+        _frequency.isAppActive) {
+      await preloadAds();
+    }
   }
 
   void registerNavigation() {
