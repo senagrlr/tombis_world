@@ -74,10 +74,18 @@ class GoogleConsentGateway implements ConsentGateway {
           void Function(FormError?) callback,
           ) showForm,
       ) async {
+    final completer = Completer<void>();
+
     await showForm((error) {
       if (error != null) {
         debugPrint('Consent form error: ${error.message}');
       }
+
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
     });
+
+    await completer.future;
   }
 }

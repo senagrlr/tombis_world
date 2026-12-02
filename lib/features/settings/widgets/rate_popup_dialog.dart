@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/asset_paths.dart';
+import '../../../l10n/app_localizations.dart';
 
 class RatePopupDialog extends StatelessWidget {
   final VoidCallback onYes;
@@ -16,6 +17,7 @@ class RatePopupDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final screen = MediaQuery.sizeOf(context);
 
     final popupWidth =
@@ -39,7 +41,6 @@ class RatePopupDialog extends StatelessWidget {
               clipBehavior: Clip.none,
               alignment: Alignment.topCenter,
               children: [
-                // Daha kısa krem panel
                 Positioned(
                   top: 135,
                   left: 0,
@@ -57,7 +58,6 @@ class RatePopupDialog extends StatelessWidget {
                   ),
                 ),
 
-                // Başlık, açıklama ve yıldızlar
                 Positioned(
                   top: 155,
                   left: 18,
@@ -65,10 +65,10 @@ class RatePopupDialog extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
-                        'Rate Us!',
+                      Text(
+                        l10n.ratePopupTitle,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 34,
                           fontWeight: FontWeight.w900,
                           color: _darkBrown,
@@ -77,12 +77,10 @@ class RatePopupDialog extends StatelessWidget {
 
                       const SizedBox(height: 12),
 
-                      const Text(
-                        "Enjoying Tombi's World?\n"
-                            "We'd be so happy if you\n"
-                            "could rate us!",
+                      Text(
+                        l10n.ratePopupDescription,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 16,
                           height: 1.3,
                           fontWeight: FontWeight.w800,
@@ -92,7 +90,6 @@ class RatePopupDialog extends StatelessWidget {
 
                       const SizedBox(height: 18),
 
-                      // Beş yıldız tek PNG içinde.
                       Image.asset(
                         AssetPaths.rateStar,
                         width: 245,
@@ -103,7 +100,6 @@ class RatePopupDialog extends StatelessWidget {
                   ),
                 ),
 
-                // Biraz büyütülmüş Tombi
                 Positioned(
                   top: 0,
                   child: Image.asset(
@@ -114,7 +110,6 @@ class RatePopupDialog extends StatelessWidget {
                   ),
                 ),
 
-                // Alt butonlar
                 Positioned(
                   bottom: 0,
                   left: 0,

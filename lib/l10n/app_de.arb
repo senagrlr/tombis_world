@@ -31,6 +31,11 @@
   "adUnavailableOkay": "Okay",
   "svgLoadError": "Das Bild konnte nicht geladen werden. Bitte versuche es erneut.",
   "retryButton": "Erneut versuchen",
+  "ratePopupTitle": "Bewerte uns!",
+  "ratePopupDescription": "Gefällt dir Tombis Welt?\nWir würden uns über deine\nBewertung freuen!",
+  "invalidRouteData": "Die Seite konnte nicht geöffnet werden. Erforderliche Informationen fehlen.",
+  "backToGallery": "Zurück zur Galerie",
+  "playStoreOpenError": "Der Google Play Store konnte nicht geöffnet werden.",
   "shareArtworkText": "Ich habe dieses Bild in Tombis Welt ausgemalt! 🎨💖",
   "notificationTitle": "Tombis Welt",
 

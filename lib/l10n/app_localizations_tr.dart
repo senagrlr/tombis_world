@@ -79,7 +79,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get comingSoon => 'Çok yakında!';
 
   @override
-  String get playStoreOpenError => 'Play Store açılamadı.';
+  String get playStoreOpenError => 'Google Play Store açılamadı.';
 
   @override
   String get splashLoadError => 'Animasyon yüklenemedi.';
@@ -98,7 +98,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get svgLoadError => 'Resim yüklenemedi. Lütfen tekrar dene.';
 
   @override
-  String get retryButton => 'Tekrar dene';
+  String get retryButton => 'Tekrar Dene';
+
+  @override
+  String get ratePopupTitle => 'Bizi Puanla!';
+
+  @override
+  String get ratePopupDescription =>
+      'Tombi\'nin dünyasını sevdin mi?\nBizi puanlarsan\nçok mutlu oluruz!';
+
+  @override
+  String get invalidRouteData => 'Sayfa açılamadı. Gerekli bilgiler eksik.';
+
+  @override
+  String get backToGallery => 'Galeriye dön';
 
   @override
   String get shareArtworkText =>

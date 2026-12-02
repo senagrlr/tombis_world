@@ -1,11 +1,13 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../core/ads/ad_consent_service.dart';
 import '../../../core/ads/ad_coordinator.dart';
 import '../../../core/constants/asset_paths.dart';
+import '../../../core/constants/external_links.dart';
 import '../../../core/services/button_sound_service.dart';
 import '../controllers/settings_controller.dart';
 import '../models/setting_key.dart';
@@ -37,6 +39,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   AdCoordinator get _coordinator =>
       widget.adCoordinator ?? AdCoordinator.instance;
+
+  Future<void> _openPrivacyPolicy() async {
+    ButtonSoundService.play();
+
+    try {
+      final opened = await launchUrl(
+        Uri.parse(ExternalLinks.privacyPolicy),
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!opened) {
+        debugPrint('Privacy Policy could not be opened.');
+      }
+    } catch (error) {
+      debugPrint('Privacy Policy error: $error');
+    }
+  }
 
   Future<void> _openPrivacyOptions() async {
     if (_isOpeningPrivacyOptions ||
@@ -148,9 +167,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         SettingsOption(
                           title: l10n.privacy,
                           iconPath: AssetPaths.documentIcon,
-                          onTap: () {
-                            ButtonSoundService.play();
-                          },
+                          onTap: _openPrivacyPolicy,
                         ),
                         ListenableBuilder(
                           listenable: _consentService,

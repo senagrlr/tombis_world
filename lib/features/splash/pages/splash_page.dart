@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 
@@ -67,6 +67,12 @@ class _SplashPageState extends State<SplashPage>
               ..forward();
           },
           errorBuilder: (context, error, stackTrace) {
+            debugPrint('Splash animation load error: $error');
+
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _openHome();
+            });
+
             return Text(
               AppLocalizations.of(context).splashLoadError,
             );

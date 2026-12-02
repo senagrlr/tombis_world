@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/coloring_palettes.dart';
 import '../models/color_palette.dart';

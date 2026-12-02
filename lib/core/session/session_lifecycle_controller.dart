@@ -5,10 +5,9 @@ import 'session_timeout_controller.dart';
 
 class SessionLifecycleController with WidgetsBindingObserver {
   SessionLifecycleController({
-    required SessionTimeoutController timeoutController,
-    required VoidCallback onSessionExpired,
-  })  : _timeoutController = timeoutController,
-        _onSessionExpired = onSessionExpired;
+    required this._timeoutController,
+    required this._onSessionExpired,
+  });
 
   final SessionTimeoutController _timeoutController;
   final VoidCallback _onSessionExpired;

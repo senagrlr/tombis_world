@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/asset_paths.dart';
 import '../models/coloring_page.dart';
@@ -18,6 +18,7 @@ class GalleryThumbnail extends StatelessWidget {
 
   static const double horizontalTrim = 16;
   static const double cardInset = 5;
+  static const int thumbnailCacheWidth = 768;
 
   static const Color normalBorderColor = Color(0xFF5B9EE2);
   static const Color rewardedBorderColor = Color(0xFFFFC533);
@@ -117,9 +118,9 @@ class GalleryThumbnail extends StatelessWidget {
                                       maxHeight: originalHeight,
                                       child: Image.asset(
                                         page.thumbnailPath,
-                                        width:
-                                        originalThumbnailWidth,
+                                        width: originalThumbnailWidth,
                                         height: originalHeight,
+                                        cacheWidth: thumbnailCacheWidth,
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, _, _) {
                                           return const Center(

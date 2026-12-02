@@ -248,7 +248,7 @@ abstract class AppLocalizations {
   /// No description provided for @playStoreOpenError.
   ///
   /// In en, this message translates to:
-  /// **'Could not open Play Store'**
+  /// **'Google Play Store could not be opened.'**
   String get playStoreOpenError;
 
   /// No description provided for @splashLoadError.
@@ -286,6 +286,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get retryButton;
+
+  /// No description provided for @ratePopupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Us!'**
+  String get ratePopupTitle;
+
+  /// No description provided for @ratePopupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoying Tombi\'s World?\nWe\'d be so happy if you\ncould rate us!'**
+  String get ratePopupDescription;
+
+  /// No description provided for @invalidRouteData.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open the page. Required information is missing.'**
+  String get invalidRouteData;
+
+  /// No description provided for @backToGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to gallery'**
+  String get backToGallery;
 
   /// No description provided for @shareArtworkText.
   ///

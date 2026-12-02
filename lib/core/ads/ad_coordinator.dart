@@ -10,20 +10,15 @@ import 'ad_consent_service.dart';
 
 class AdCoordinator {
   AdCoordinator({
-    required AdAvailability availability,
-    required AdFrequencyController frequency,
-    required InterstitialAdService interstitial,
-    required RewardedAdService rewarded,
-    required Future<void> Function() initializeSdk,
+    required this._availability,
+    required this._frequency,
+    required this._interstitial,
+    required this._rewarded,
+    required this._initializeSdk,
     AdConsentService? consentService,
-    required Future<void> Function() initializeSdkIfAllowed,
-  })  : _availability = availability,
-        _frequency = frequency,
-        _interstitial = interstitial,
-        _rewarded = rewarded,
-        _initializeSdk = initializeSdk,
-        _consentService = consentService ?? AdConsentService.instance,
-        _initializeSdkIfAllowed = initializeSdkIfAllowed;
+    required this._initializeSdkIfAllowed,
+  }) : _consentService =
+      consentService ?? AdConsentService.instance;
 
   static final AdCoordinator instance = AdCoordinator(
     availability: AdAvailability.instance,

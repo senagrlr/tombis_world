@@ -5,23 +5,15 @@ import 'package:flutter/widgets.dart';
 
 class AdNavigationObserver extends NavigatorObserver {
   AdNavigationObserver({
-    required VoidCallback onNavigation,
-    required ValueChanged<bool> onColoringChanged,
-    required Future<bool> Function({
-    bool Function()? isStillAtNaturalBreak,
-    }) onNaturalBreak,
-    required String coloringRouteName,
-    required String completionRouteName,
-    required String splashRouteName,
+    required this._onNavigation,
+    required this._onColoringChanged,
+    required this._onNaturalBreak,
+    required this._coloringRouteName,
+    required this._completionRouteName,
+    required this._splashRouteName,
     required Set<String> naturalBreakDestinations,
-  })  : _onNavigation = onNavigation,
-        _onColoringChanged = onColoringChanged,
-        _onNaturalBreak = onNaturalBreak,
-        _coloringRouteName = coloringRouteName,
-        _completionRouteName = completionRouteName,
-        _splashRouteName = splashRouteName,
-        _naturalBreakDestinations =
-        Set.unmodifiable(naturalBreakDestinations);
+  }) : _naturalBreakDestinations =
+  Set.unmodifiable(naturalBreakDestinations);
 
   final VoidCallback _onNavigation;
   final ValueChanged<bool> _onColoringChanged;

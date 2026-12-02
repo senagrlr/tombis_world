@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -9,6 +9,8 @@ import '../../../core/constants/asset_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/cozy_back_button.dart';
 import '../../../core/services/rate_popup_service.dart';
+import '../../../core/constants/external_links.dart';
+
 import '../../../l10n/app_localizations.dart';
 
 import '../../settings/widgets/rate_popup_dialog.dart';
@@ -59,7 +61,6 @@ class _CompletionPageState extends State<CompletionPage> {
     }
   }
 
-  // Rate Us pop-up
   Future<void> _showRatePopup() async {
     await showDialog<void>(
       context: context,
@@ -78,14 +79,12 @@ class _CompletionPageState extends State<CompletionPage> {
               if (!opened) {
                 if (mounted) {
                   _showMessage(
-                    'Google Play Store could not be opened.',
+                    AppLocalizations.of(context).playStoreOpenError,
                   );
                 }
                 return;
               }
 
-              // Mağaza başarıyla açıldıysa
-              // değerlendirme isteğini tekrar gösterme.
               await RatePopupService.markAccepted();
 
               if (!dialogContext.mounted) return;
@@ -100,12 +99,8 @@ class _CompletionPageState extends State<CompletionPage> {
     );
   }
 
-  // Yeşil tik butonunun açacağı Google Play sayfası
   Future<bool> _openPlayStore() async {
-    final uri = Uri.parse(
-      'https://play.google.com/store/apps/details'
-          '?id=com.tombisworld.tombis_world',
-    );
+    final uri = Uri.parse(ExternalLinks.playStore);
 
     try {
       return await launchUrl(
@@ -118,7 +113,6 @@ class _CompletionPageState extends State<CompletionPage> {
     }
   }
 
-  // Boyamayı galeriye kaydet
   Future<void> _downloadArtwork() async {
     if (_isSaving || _isSharing) return;
 
@@ -161,7 +155,6 @@ class _CompletionPageState extends State<CompletionPage> {
     }
   }
 
-  // Boyamayı paylaş
   Future<void> _shareArtwork() async {
     if (_isSharing || _isSaving) return;
 
@@ -201,7 +194,6 @@ class _CompletionPageState extends State<CompletionPage> {
     }
   }
 
-  // Bilgilendirme mesajı
   void _showMessage(String message) {
     if (!mounted) return;
 
@@ -237,7 +229,6 @@ class _CompletionPageState extends State<CompletionPage> {
 
               return Stack(
                 children: [
-                  // Tamamlanan boyama
                   Center(
                     child: SizedBox(
                       width: artworkSize,
@@ -249,14 +240,12 @@ class _CompletionPageState extends State<CompletionPage> {
                     ),
                   ),
 
-                  // Geri butonu
                   const Positioned(
                     top: 20,
                     left: 20,
                     child: CozyBackButton(),
                   ),
 
-                  // Home ve Download
                   Positioned(
                     top: 20,
                     right: 20,
@@ -275,7 +264,6 @@ class _CompletionPageState extends State<CompletionPage> {
                     ),
                   ),
 
-                  // Share
                   Positioned(
                     bottom: 20,
                     right: 20,
@@ -285,14 +273,12 @@ class _CompletionPageState extends State<CompletionPage> {
                     ),
                   ),
 
-                  // Konfeti
                   const Positioned.fill(
                     child: IgnorePointer(
                       child: CompletionConfetti(),
                     ),
                   ),
 
-                  // Kaydetme / paylaşma göstergesi
                   if (_isSaving || _isSharing)
                     const Positioned.fill(
                       child: Center(
