@@ -82,7 +82,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get comingSoon => 'Em breve!';
 
   @override
-  String get playStoreOpenError => 'Não foi possível abrir a Play Store.';
+  String get playStoreOpenError =>
+      'Não foi possível abrir a Google Play Store.';
 
   @override
   String get splashLoadError => 'Não foi possível carregar a animação.';
@@ -103,6 +104,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get retryButton => 'Tentar novamente';
+
+  @override
+  String get ratePopupTitle => 'Avalia-nos!';
+
+  @override
+  String get ratePopupDescription =>
+      'Gostas do mundo da Tombi?\nFicaríamos muito felizes\ncom a tua avaliação!';
+
+  @override
+  String get invalidRouteData =>
+      'Não foi possível abrir a página. Faltam informações necessárias.';
+
+  @override
+  String get backToGallery => 'Voltar à galeria';
 
   @override
   String get shareArtworkText => 'Pintei este desenho no Mundo do Tombi! 🎨💖';
@@ -341,7 +356,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get comingSoon => 'Em breve!';
 
   @override
-  String get playStoreOpenError => 'Não foi possível abrir a Play Store.';
+  String get playStoreOpenError =>
+      'Não foi possível abrir a Google Play Store.';
 
   @override
   String get splashLoadError => 'Não foi possível carregar a animação.';
@@ -362,6 +378,20 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get retryButton => 'Tentar novamente';
+
+  @override
+  String get ratePopupTitle => 'Avalie-nos!';
+
+  @override
+  String get ratePopupDescription =>
+      'Gostando do mundo da Tombi?\nFicaríamos muito felizes\ncom a sua avaliação!';
+
+  @override
+  String get invalidRouteData =>
+      'Não foi possível abrir a página. Faltam informações necessárias.';
+
+  @override
+  String get backToGallery => 'Voltar para a galeria';
 
   @override
   String get shareArtworkText => 'Pintei este desenho no Mundo do Tombi! 🎨💖';

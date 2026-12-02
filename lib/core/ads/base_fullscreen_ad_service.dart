@@ -5,12 +5,10 @@ import 'package:flutter/foundation.dart';
 
 abstract class BaseFullscreenAdService<T extends Object> {
   BaseFullscreenAdService({
-    required bool Function() canLoadAds,
-    required Future<bool> Function() canRequestAds,
+    required this._canLoadAds,
+    required this._canRequestAds,
     DateTime Function()? now,
-  })  : _canLoadAds = canLoadAds,
-        _canRequestAds = canRequestAds,
-        _now = now ?? DateTime.now;
+  }) : _now = now ?? DateTime.now;
 
   static const Duration _maximumAdAge =
   Duration(minutes: 55);

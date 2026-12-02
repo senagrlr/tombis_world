@@ -1,7 +1,7 @@
 
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/splash/pages/splash_page.dart';
@@ -13,6 +13,8 @@ import '../features/completion/pages/completion_page.dart';
 
 import '../core/ads/ad_coordinator.dart';
 import '../core/ads/ad_navigation_observer.dart';
+
+import '../l10n/app_localizations.dart';
 
 abstract final class AppRoutes {
   static const splash = '/splash';
@@ -28,16 +30,18 @@ class InvalidRouteDataPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Sayfa açılamadı. Gerekli bilgiler eksik.'),
+            Text(l10n.invalidRouteData),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () => context.go(AppRoutes.gallery),
-              child: const Text('Galeriye dön'),
+              child: Text(l10n.backToGallery),
             ),
           ],
         ),

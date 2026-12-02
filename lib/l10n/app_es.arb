@@ -31,6 +31,11 @@
   "adUnavailableOkay": "Vale",
   "svgLoadError": "No se pudo cargar la imagen. Inténtalo de nuevo.",
   "retryButton": "Intentar de nuevo",
+  "ratePopupTitle": "¡Valóranos!",
+  "ratePopupDescription": "¿Te gusta el mundo de Tombi?\n¡Nos haría mucha ilusión\nque nos valoraras!",
+  "invalidRouteData": "No se pudo abrir la página. Falta información necesaria.",
+  "backToGallery": "Volver a la galería",
+  "playStoreOpenError": "No se pudo abrir Google Play Store.",
   "shareArtworkText": "¡He coloreado este dibujo en El mundo de Tombi! 🎨💖",
   "notificationTitle": "El mundo de Tombi",
 

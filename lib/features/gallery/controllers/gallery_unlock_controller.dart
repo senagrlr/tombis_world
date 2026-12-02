@@ -13,10 +13,9 @@ enum GalleryUnlockResult {
 
 class GalleryUnlockController {
   GalleryUnlockController({
-    required AdCoordinator ads,
-    required SessionUnlockController session,
-  })  : _ads = ads,
-        _session = session;
+    required this._ads,
+    required this._session,
+  });
 
   static final GalleryUnlockController instance =
   GalleryUnlockController(

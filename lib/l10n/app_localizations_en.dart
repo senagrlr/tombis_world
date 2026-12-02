@@ -80,7 +80,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoon => 'Coming soon!';
 
   @override
-  String get playStoreOpenError => 'Could not open Play Store';
+  String get playStoreOpenError => 'Google Play Store could not be opened.';
 
   @override
   String get splashLoadError => 'Could not load animation.';
@@ -100,6 +100,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retryButton => 'Try again';
+
+  @override
+  String get ratePopupTitle => 'Rate Us!';
+
+  @override
+  String get ratePopupDescription =>
+      'Enjoying Tombi\'s World?\nWe\'d be so happy if you\ncould rate us!';
+
+  @override
+  String get invalidRouteData =>
+      'Unable to open the page. Required information is missing.';
+
+  @override
+  String get backToGallery => 'Back to gallery';
 
   @override
   String get shareArtworkText =>

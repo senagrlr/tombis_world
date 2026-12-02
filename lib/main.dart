@@ -1,7 +1,7 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,6 +11,7 @@ import 'core/theme/app_colors.dart';
 import 'core/services/background_music_service.dart';
 import 'core/services/button_sound_service.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/startup_task_runner.dart';
 import 'core/widgets/tombi_loading.dart';
 import 'core/ads/ad_frequency_controller.dart';
 import 'core/ads/ad_coordinator.dart';
@@ -47,21 +48,40 @@ Future<void> main() async {
     ),
   );
 
-  await TombiLoading.preload();
+  await StartupTaskRunner.run(
+    name: 'Loading animation preload',
+    task: TombiLoading.preload,
+  );
 
-  await _preloadGalleryBackground();
+  await StartupTaskRunner.run(
+    name: 'Gallery background preload',
+    task: _preloadGalleryBackground,
+  );
 
   final settingsRepository = SettingsRepository();
 
   final settings = await settingsRepository.loadSettings();
 
-  await ButtonSoundService.initialize();
-  await ButtonSoundService.setEnabled(settings.sound);
+  await StartupTaskRunner.run(
+    name: 'Button sound initialization',
+    task: () async {
+      await ButtonSoundService.initialize();
+      await ButtonSoundService.setEnabled(settings.sound);
+    },
+  );
 
-  await BackgroundMusicService.initialize();
-  await BackgroundMusicService.setEnabled(settings.music);
+  await StartupTaskRunner.run(
+    name: 'Background music initialization',
+    task: () async {
+      await BackgroundMusicService.initialize();
+      await BackgroundMusicService.setEnabled(settings.music);
+    },
+  );
 
-  await NotificationService.instance.initialize();
+  await StartupTaskRunner.run(
+    name: 'Notification initialization',
+    task: NotificationService.instance.initialize,
+  );
 
   runApp(
     ProviderScope(

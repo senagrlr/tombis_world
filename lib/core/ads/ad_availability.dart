@@ -3,8 +3,8 @@ import 'ad_consent_service.dart';
 
 class AdAvailability {
   AdAvailability({
-    required bool Function() hasConsent,
-  }) : _hasConsent = hasConsent;
+    required this._hasConsent,
+  });
 
   static final AdAvailability instance = AdAvailability(
     hasConsent: () =>

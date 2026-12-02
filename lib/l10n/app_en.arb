@@ -31,6 +31,11 @@
 "adUnavailableOkay": "Okay",
 "svgLoadError": "Could not load the picture. Please try again.",
 "retryButton": "Try again",
+"ratePopupTitle": "Rate Us!",
+"ratePopupDescription": "Enjoying Tombi's World?\nWe'd be so happy if you\ncould rate us!",
+"invalidRouteData": "Unable to open the page. Required information is missing.",
+"backToGallery": "Back to gallery",
+"playStoreOpenError": "Google Play Store could not be opened.",
 "shareArtworkText": "I colored this picture in Tombi's World! 🎨💖",
 "notificationTitle": "Tombi's World",
 

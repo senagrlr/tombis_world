@@ -1,7 +1,7 @@
 
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../engine/coloring_operation_timeline.dart';
 import '../models/svg_coloring_document.dart';

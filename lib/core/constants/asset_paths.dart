@@ -4,21 +4,21 @@ class AssetPaths {
   // ==================== COMMON ====================
 
   static const String backButton =
-      'assets/images/common/back_button.png';
+      'assets/images/common/back_button.webp';
 
   // ==================== HOME ====================
 
   static const String homeBackground =
-      'assets/images/home/home_background.png';
+      'assets/images/home/home_background.webp';
 
   static const String homeLogo =
-      'assets/images/home/home_logo.png';
+      'assets/images/home/home_logo.webp';
 
   static const String playButton =
-      'assets/images/home/play_button.png';
+      'assets/images/home/play_button.webp';
 
   static const String settingsIcon =
-      'assets/images/home/settings_icon.png';
+      'assets/images/home/settings_icon.webp';
 
   // ==================== GALLERY ====================
 
@@ -37,52 +37,52 @@ class AssetPaths {
   // ==================== COLORING TOOLS ====================
 
   static const String brushTool =
-      'assets/images/coloring_ui/brush.png';
+      'assets/images/coloring_ui/brush.webp';
 
   static const String fillTool =
-      'assets/images/coloring_ui/fill.png';
+      'assets/images/coloring_ui/fill.webp';
 
   static const String eraserTool =
-      'assets/images/coloring_ui/eraser.png';
+      'assets/images/coloring_ui/eraser.webp';
 
   static const String pickerTool =
-      'assets/images/coloring_ui/picker.png';
+      'assets/images/coloring_ui/picker.webp';
 
   // ==================== COLORING ACTIONS ====================
 
   static const String doneButton =
-      'assets/images/coloring_ui/done.png';
+      'assets/images/coloring_ui/done.webp';
 
   static const String deleteButton =
-      'assets/images/coloring_ui/delete.png';
+      'assets/images/coloring_ui/delete.webp';
 
   static const String undoButton =
-      'assets/images/coloring_ui/undo.png';
+      'assets/images/coloring_ui/undo.webp';
 
   // ==================== SETTINGS ====================
 
   static const String musicIcon =
-      'assets/images/settings/music_icon.png';
+      'assets/images/settings/music_icon.webp';
 
   static const String soundIcon =
-      'assets/images/settings/sound_icon.png';
+      'assets/images/settings/sound_icon.webp';
 
   static const String notificationIcon =
-      'assets/images/settings/notification_icon.png';
+      'assets/images/settings/notification_icon.webp';
 
   static const String documentIcon =
-      'assets/images/settings/document_icon.png';
+      'assets/images/settings/document_icon.webp';
 
   // ==================== COMPLETION ====================
 
   static const String completionHomeButton =
-      'assets/images/completion_ui/home_button.png';
+      'assets/images/completion_ui/home_button.webp';
 
   static const String completionDownloadButton =
-      'assets/images/completion_ui/download_button.png';
+      'assets/images/completion_ui/download_button.webp';
 
   static const String completionShareButton =
-      'assets/images/completion_ui/share_button.png';
+      'assets/images/completion_ui/share_button.webp';
 
   // ==================== RATE POPUP ====================
 
@@ -90,16 +90,16 @@ class AssetPaths {
       'assets/images/rate_popup/';
 
   static const String rateStar =
-      '${ratePopupDirectory}rate_star.png';
+      '${ratePopupDirectory}rate_star.webp';
 
   static const String rateTombi =
-      '${ratePopupDirectory}rate_tombi.png';
+      '${ratePopupDirectory}rate_tombi.webp';
 
   static const String rateNo =
-      '${ratePopupDirectory}rate_no.png';
+      '${ratePopupDirectory}rate_no.webp';
 
   static const String rateYes =
-      '${ratePopupDirectory}rate_yes.png';
+      '${ratePopupDirectory}rate_yes.webp';
 
   // ==================== ANIMATIONS ====================
 

@@ -6,7 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'consent_gateway.dart';
 
 class AdConsentService extends ChangeNotifier {
-  AdConsentService({required ConsentGateway gateway}) : _gateway = gateway;
+  AdConsentService({
+    required this._gateway,
+  });
 
   static final AdConsentService instance = AdConsentService(
     gateway: const GoogleConsentGateway(),

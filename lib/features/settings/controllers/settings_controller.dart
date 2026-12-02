@@ -19,7 +19,6 @@ class SettingsController extends AsyncNotifier<SettingsState> {
 
     var settings = await repository.loadSettings();
 
-    // Kayıtlı ses ayarlarını uygula.
     await ButtonSoundService.setEnabled(settings.sound);
     await BackgroundMusicService.setEnabled(settings.music);
 
@@ -44,9 +43,7 @@ class SettingsController extends AsyncNotifier<SettingsState> {
   }
 
   Future<void> updateSetting(SettingKey key, bool value) async {
-    final current = state.asData?.value;
-
-    if (current == null) {
+    if (state.asData?.value == null) {
       return;
     }
 
@@ -65,6 +62,12 @@ class SettingsController extends AsyncNotifier<SettingsState> {
         }
 
         if (!hasPermission) {
+          final current = state.asData?.value;
+
+          if (current == null) {
+            return;
+          }
+
           state = AsyncData(
             current.copyWith(notification: false),
           );
@@ -83,14 +86,18 @@ class SettingsController extends AsyncNotifier<SettingsState> {
       }
     }
 
-    // Music ayarı
     if (key == SettingKey.music) {
       await BackgroundMusicService.setEnabled(value);
     }
 
-    // Sound ayarı
     if (key == SettingKey.sound) {
       await ButtonSoundService.setEnabled(value);
+    }
+
+    final current = state.asData?.value;
+
+    if (current == null) {
+      return;
     }
 
     final updated = switch (key) {
