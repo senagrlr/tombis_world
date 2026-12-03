@@ -143,11 +143,5 @@ abstract final class GalleryData {
       thumbnail: 'aquarium.webp',
       svgPath: '${AssetPaths.coloringImagesDirectory}aquarium.svg',
     ),
-    item(
-      id: 'gallery',
-      title: 'Gallery',
-      thumbnail: 'Gallery.png',
-      svgPath: '${AssetPaths.coloringImagesDirectory}Gallery.svg',
-    ),
   ];
 }
